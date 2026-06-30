@@ -7,6 +7,7 @@ import {
   type Activity, type UserProfile,
 } from '@workspace/api-client-react';
 import { STATUS_LABEL, DIFFICULTY_LABEL } from '../lib/domain';
+import { useConfirm } from './ConfirmDialog';
 import { speak } from '../utils/tts';
 
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
 
 export default function Matchmaking({ user: _user }: Props) {
   const queryClient = useQueryClient();
+  const confirm = useConfirm();
   const [assignTarget, setAssignTarget] = useState<Activity | null>(null);
 
   const { data: activities = [] } = useListActivities();
@@ -31,7 +33,18 @@ export default function Matchmaking({ user: _user }: Props) {
     .filter(a => a.status === 'open' || a.status === 'taken')
     .sort((a, b) => (a.status === b.status ? 0 : a.status === 'open' ? -1 : 1));
 
-  function handleAssign(activity: Activity, runnerId: string | null) {
+  async function handleAssign(activity: Activity, runnerId: string | null) {
+    const isUnpair = runnerId === null;
+    const ok = await confirm({
+      title: isUnpair ? '解除配对' : '确认配对',
+      message: isUnpair
+        ? `确定解除场次「${activity.title}」的配对吗？`
+        : `确定为场次「${activity.title}」指派该跑者吗？`,
+      confirmText: isUnpair ? '解除配对' : '确认配对',
+      cancelText: '返回',
+      danger: isUnpair,
+    });
+    if (!ok) return;
     assignRunner.mutate(
       { id: activity.id, data: { runnerId } },
       {
@@ -45,8 +58,15 @@ export default function Matchmaking({ user: _user }: Props) {
     );
   }
 
-  function handleCancel(activity: Activity) {
-    if (!confirm(`确定取消场次「${activity.title}」？`)) return;
+  async function handleCancel(activity: Activity) {
+    const ok = await confirm({
+      title: '取消场次',
+      message: `确定取消场次「${activity.title}」吗？此操作无法撤销。`,
+      confirmText: '取消场次',
+      cancelText: '返回',
+      danger: true,
+    });
+    if (!ok) return;
     cancelActivity.mutate({ id: activity.id }, {
       onSuccess: () => { invalidate(); speak(`场次「${activity.title}」已取消`); },
       onError: () => speak('取消失败，请稍后再试'),

@@ -7,6 +7,7 @@ import {
 } from '@workspace/api-client-react';
 import { visibleActivities, STATUS_LABEL, DIFFICULTY_LABEL } from '../lib/domain';
 import ActivityModal from './ActivityModal';
+import { useConfirm } from './ConfirmDialog';
 import { speak } from '../utils/tts';
 
 interface Props {
@@ -24,6 +25,7 @@ const SECTIONS: { key: StatusKey; label: string }[] = [
 
 export default function MySessionsTab({ user }: Props) {
   const queryClient = useQueryClient();
+  const confirm = useConfirm();
   const [selected, setSelected] = useState<Activity | null>(null);
 
   const { data: activities = [] } = useListActivities();
@@ -41,19 +43,37 @@ export default function MySessionsTab({ user }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function handleComplete(activity: Activity) {
+  async function handleComplete(activity: Activity) {
+    const ok = await confirm({
+      title: '标记完成',
+      message: `确定将场次「${activity.title}」标记为已完成吗？`,
+      confirmText: '标记完成',
+      cancelText: '返回',
+    });
+    if (!ok) return;
     completeMutation.mutate({ id: activity.id }, {
       onSuccess: () => { invalidate(); speak(`场次「${activity.title}」已标记完成`); },
       onError: () => speak('操作失败，请稍后再试'),
     });
   }
 
-  function handleCancel(activity: Activity) {
-    if (!confirm(`确定取消场次「${activity.title}」？`)) return;
+  function doCancel(activity: Activity) {
     cancelMutation.mutate({ id: activity.id }, {
       onSuccess: () => { invalidate(); setSelected(null); speak(`场次「${activity.title}」已取消`); },
       onError: () => speak('取消失败，请稍后再试'),
     });
+  }
+
+  async function handleCancel(activity: Activity) {
+    const ok = await confirm({
+      title: '取消场次',
+      message: `确定取消场次「${activity.title}」吗？此操作无法撤销。`,
+      confirmText: '取消场次',
+      cancelText: '返回',
+      danger: true,
+    });
+    if (!ok) return;
+    doCancel(activity);
   }
 
   function renderCard(a: Activity) {
@@ -136,7 +156,7 @@ export default function MySessionsTab({ user }: Props) {
           user={user}
           onApply={() => {}}
           onCancelApply={() => {}}
-          onCancel={() => handleCancel(selected)}
+          onCancel={() => doCancel(selected)}
           onClose={() => setSelected(null)}
         />
       )}

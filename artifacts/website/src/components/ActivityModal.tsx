@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Activity, UserProfile } from '@workspace/api-client-react';
+import { useConfirm } from './ConfirmDialog';
 import { speak } from '../utils/tts';
 
 declare global {
@@ -19,6 +20,7 @@ interface Props {
 
 export default function ActivityModal({ activity, user, onApply, onCancelApply, onCancel, onClose }: Props) {
   const mapRef = useRef<HTMLDivElement>(null);
+  const confirm = useConfirm();
 
   useEffect(() => {
     speak(
@@ -123,7 +125,17 @@ export default function ActivityModal({ activity, user, onApply, onCancelApply, 
           <div className="space-y-2 pt-1">
             {isBlind && activity.status === 'open' && !isRunner && (
               <button
-                onClick={() => { onApply(); onClose(); }}
+                onClick={async () => {
+                  const ok = await confirm({
+                    title: '申请报名',
+                    message: `确定报名「${activity.title}」吗？报名后将与领跑志愿者配对。`,
+                    confirmText: '确认报名',
+                    cancelText: '返回',
+                  });
+                  if (!ok) return;
+                  onApply();
+                  onClose();
+                }}
                 className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-xl transition-colors"
               >
                 申请报名
@@ -132,7 +144,18 @@ export default function ActivityModal({ activity, user, onApply, onCancelApply, 
 
             {(isRunner || isOwner) && activity.status === 'taken' && (
               <button
-                onClick={() => { onCancelApply(); onClose(); }}
+                onClick={async () => {
+                  const ok = await confirm({
+                    title: '取消申请',
+                    message: `确定取消报名「${activity.title}」吗？`,
+                    confirmText: '取消申请',
+                    cancelText: '返回',
+                    danger: true,
+                  });
+                  if (!ok) return;
+                  onCancelApply();
+                  onClose();
+                }}
                 className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-xl transition-colors"
               >
                 取消申请
@@ -141,11 +164,17 @@ export default function ActivityModal({ activity, user, onApply, onCancelApply, 
 
             {isOwner && (
               <button
-                onClick={() => {
-                  if (confirm('确定取消并删除该活动？')) {
-                    onCancel();
-                    onClose();
-                  }
+                onClick={async () => {
+                  const ok = await confirm({
+                    title: '取消活动',
+                    message: '确定取消并删除该活动吗？此操作无法撤销。',
+                    confirmText: '取消活动',
+                    cancelText: '返回',
+                    danger: true,
+                  });
+                  if (!ok) return;
+                  onCancel();
+                  onClose();
                 }}
                 className="w-full bg-red-50 hover:bg-red-100 text-red-500 font-semibold py-3 rounded-xl transition-colors"
               >

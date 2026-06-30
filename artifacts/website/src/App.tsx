@@ -20,6 +20,7 @@ import NotificationsTab from './components/NotificationsTab';
 import AdminDashboard from './components/AdminDashboard';
 import UserManagement from './components/UserManagement';
 import Matchmaking from './components/Matchmaking';
+import { useConfirm } from './components/ConfirmDialog';
 
 interface TabDef {
   key: string;
@@ -56,6 +57,7 @@ const DEFAULT_TAB: Record<string, string> = {
 
 export default function App() {
   const queryClient = useQueryClient();
+  const confirm = useConfirm();
   const [hasToken, setHasToken] = useState(() => !!getToken());
   const [activeTab, setActiveTab] = useState<string>('');
   const [showLogin, setShowLogin] = useState(false);
@@ -112,7 +114,15 @@ export default function App() {
     queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
   }
 
-  function handleLogout() {
+  async function handleLogout() {
+    const ok = await confirm({
+      title: '退出登录',
+      message: '确定要退出当前账号吗？',
+      confirmText: '退出',
+      cancelText: '返回',
+      danger: true,
+    });
+    if (!ok) return;
     speak('已退出登录，感谢使用步步有伴');
     setScreenReaderEnabled(false);
     clearToken();
