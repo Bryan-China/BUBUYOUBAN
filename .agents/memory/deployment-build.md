@@ -22,3 +22,27 @@ A server PORT is never needed to produce static build output anyway.
 **Gotcha:** Do NOT convert these configs to `defineConfig(async ({command}) => ...)`
 to get `command` — the async/Promise return fails vite's `defineConfig` type overloads
 (TS2769). Keep the object form and gate the throws with the `process.argv` check above.
+
+## Publish error: ".replit is missing the deployment section"
+
+This is a SEPARATE failure that surfaces AFTER a successful build (build phase
+compiles all artifacts fine, then the deploy step rejects it). It means `.replit`
+has no top-level `[deployment]` section. Even in artifact mode (per-service config
+in each `artifact.toml`), the publish pipeline still requires `.replit` to declare a
+`[deployment]` with at least `deploymentTarget`.
+
+**Agent cannot fix this directly:** `.replit` (and `replit.nix`) are protected —
+`edit`/`write` are blocked, and there is NO code-execution callback that writes the
+section (`deployConfig`/`setDeployment`/etc. are all undefined; only `proposeMigration`
+exists and it is for legacy→multi-artifact app migration, not for this). The USER must
+add it manually in the Replit file editor (show hidden files → `.replit`):
+
+```
+[deployment]
+deploymentTarget = "autoscale"
+```
+
+Use `autoscale` for this repl (static website + node api-server process). After they
+save it, the next checkpoint commits it and a re-publish reads it. **Why:** the build
+pipeline reads the committed git tree; the section has never been in this repo's
+`.replit`, so every publish fails the final check until the user adds it.
