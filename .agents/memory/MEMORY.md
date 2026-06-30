@@ -6,4 +6,5 @@
 - [Denormalized name snapshots](denormalized-names.md) — activities/ratings copy username at write time; editing a username must fan out to those columns in a tx.
 - [Express params + Drizzle eq typing](express-drizzle-param-typing.md) — req.params.x is string|string[]; coerce with String() before drizzle eq() or TS2769.
 - [Users dual password columns](users-dual-password-columns.md) — login uses bcrypt password_hash; direct SQL password edits must update both password + password_hash.
+- [Confirm dialog convention](confirm-dialog-convention.md) — destructive actions use useConfirm() (one layer owns the confirm); SOS stays instant; pair every emoji with a text label.
 - [Accessibility / screen-reader strategy](accessibility-screenreader.md) — aria-live always-on (one LiveRegion at App root) + opt-in blind-only 读屏 speechSynthesis toggle (default off); announce only from mutation results.

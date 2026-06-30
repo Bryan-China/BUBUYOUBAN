@@ -20,6 +20,15 @@ const TYPE_ICON: Record<string, string> = {
   status: '👁',
 };
 
+const TYPE_LABEL: Record<string, string> = {
+  apply: '报名',
+  'cancel-apply': '取消报名',
+  complete: '完成',
+  cancel: '取消',
+  assign: '配对',
+  status: '状态',
+};
+
 function timeAgo(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
   const m = Math.floor(diff / 60000);
@@ -96,7 +105,10 @@ export default function NotificationsTab({ user }: Props) {
               }`}
             >
               <div className="flex items-start gap-3">
-                <span className="text-lg leading-none mt-0.5">{TYPE_ICON[n.type] ?? '🔔'}</span>
+                <span className="flex flex-col items-center w-9 shrink-0">
+                  <span className="text-lg leading-none" aria-hidden="true">{TYPE_ICON[n.type] ?? '🔔'}</span>
+                  <span className="text-[10px] text-gray-400 mt-0.5 leading-none">{TYPE_LABEL[n.type] ?? '通知'}</span>
+                </span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-sm text-gray-800">{n.title}</span>
