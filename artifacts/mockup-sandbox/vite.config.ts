@@ -5,30 +5,35 @@ import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 import { mockupPreviewPlugin } from "./mockupPreviewPlugin";
 
+// PORT / BASE_PATH 仅用于本地开发 / 预览服务器（vite dev / preview）。
+// 生产构建（vite build）不需要它们，因此仅在非构建（serve）时强制校验，
+// 否则发布时的递归构建会因缺少 PORT 而失败。
+const isServe = !process.argv.includes("build");
+
 const rawPort = process.env.PORT;
 
-if (!rawPort) {
+if (isServe && !rawPort) {
   throw new Error(
     "PORT environment variable is required but was not provided.",
   );
 }
 
-const port = Number(rawPort);
+const port = Number(rawPort ?? "0");
 
-if (Number.isNaN(port) || port <= 0) {
+if (isServe && (Number.isNaN(port) || port <= 0)) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
 const basePath = process.env.BASE_PATH;
 
-if (!basePath) {
+if (isServe && !basePath) {
   throw new Error(
     "BASE_PATH environment variable is required but was not provided.",
   );
 }
 
 export default defineConfig({
-  base: basePath,
+  base: basePath ?? "/",
   plugins: [
     mockupPreviewPlugin(),
     react(),
