@@ -1,0 +1,78 @@
+助盲跑 · 许邓2026 功能总结
+一、核心架构
+前端：index.html — 单文件 SPA，纯原生 HTML/CSS/JS，无框架
+后端：server.js — Express + SQLite + bcryptjs
+存储：前端用 localStorage（键 xudeng2026.bca.v3），后端用 data.db（SQLite）
+认证：数据库 session token（UUID），前端可独立运行，后端为可切换的 REST API
+二、四大主标签页
+Tab	入口	功能
+🏠 首页	view-home	角色化 CTA（志愿者=开始领跑 / 视障=开始陪跑 / 审核员=进入审核中心）、最近活动 5 条、三个快速入口
+📅 活动	view-activities	浏览 / 搜索 / Tab 筛选（全部/可报名/我的）
+⚡ 跑步	view-run	计时器、语音播报、距离/配速/卡路里估算、SOS 紧急信号
+👤 我的	view-profile	资料、跑步记录、退出登录；审核员多一个"审核中心"入口
+三、用户系统（4 角色）
+志愿者 (volunteer) — 唯一可发布 1v1 陪跑活动的角色
+视障跑者 (blind) — 浏览并接单
+审核员 (auditor) — 系统预置唯一账号：审核员 / 0613
+未登录 — 可浏览活动但不能接单/发布
+登录/注册页面带 Tab 切换；注册时强制选择身份（仅 volunteer/blind），注册即自动登录。
+
+四、三大原始功能
+🔊 中文 TTS 读屏 — speechSynthesis + zh-CN 语音
+右下角浮动"读屏"按钮，按当前页面朗读内容
+关键操作（发布/接单/取消/注册成功/审核动作）都有语音反馈
+🚦 志愿者 1v1 守卫 — applyRoleUI() + isVolunteer() 双重判断
+非志愿者的发布按钮 display:none
+btn-submit-create 提交时再次校验 isVolunteer()
+🛡 接单后置灰 + 跨标签同步 — 原子本地更新
+接单后 card.taken { opacity:.75; line-through }
+storage 事件监听，多标签页自动同步状态
+五、活动系统
+三种状态：open / taken（已配对）/ hidden（审核员隐藏）
+活动卡字段：标题、难度（easy/hard）、距离、日期、地点、坐标、领跑/跑者
+详情弹窗：标签、日期、地点、距离、领跑/跑者配对展示、高德地图选点标记
+操作按钮按角色动态显示：申请 / 取消申请 / 取消活动 / 隐藏 / 恢复 / 删除
+筛选：Tab 切换 + 搜索框（按标题+地点）
+六、地图功能
+JS API Key：199d3f6513384e849239b4ac0408d6fd（已嵌入前端，需在 lbs.amap.com 配 referrer 白名单）
+安全密钥：永不写入前端
+使用场景：
+发布活动时点选坐标 → initVolunteerMap + 标记
+活动详情显示集合点 → openDetail 内的地图
+首页活动卡小地图缩略图 → renderMiniMap
+七、跑步模块
+开始/结束按钮
+setInterval 每秒累加，简化估算：距离 = elapsed_ms / 60000 * 0.15，卡路里 = km * 60
+结束时写入 db.runs，包含 duration / distance / pace / calories / startedAt / endedAt
+SOS 按钮播报"已发送紧急信号"
+八、审核中心（仅审核员）
+顶部三个 Tab：全部 / 展示中 / 已隐藏
+搜索框
+每张活动卡下方有：
+🚫 隐藏活动（当状态为 open/taken）
+✓ 恢复展示（当状态为 hidden）
+🗑 删除（带 confirm 二次确认）
+隐藏活动对普通用户不可见，仅审核员能浏览/恢复
+九、API 端点（server.js:120-274）
+Method	Path	权限
+POST	/api/register	公开
+POST	/api/login	公开
+POST	/api/logout	已登录
+GET/PATCH	/api/me	已登录
+GET	/api/activities	公开
+POST	/api/activities	volunteer
+PATCH	/api/activities/:id	auditor（隐藏/恢复）
+DELETE	/api/activities/:id	创建者/auditor
+POST	/api/activities/:id/apply	blind（原子 SQL）
+POST	/api/activities/:id/cancel-apply	创建者/接单人
+GET/POST	/api/runs	已登录
+预置数据：审核员账号 + 3 条示例活动（奥森 5km、外滩 10km、复兴公园 3km）。
+
+十、安全要点
+密码 bcrypt 哈希（cost 8）
+Session token 存 DB，重启不丢
+所有写操作经 auth 中间件 + req.user 守卫
+AMap JS key 通过 referrer 白名单限制（client 端设计如此）
+SQL 注入防护：全程用 better-sqlite3 预处理语句
+十一、当前状态
+前端已完整自洽（纯 localStorage 模式可直接双击 index.html 运行），后端 server.js 已写好但尚未与前端对接（前端还在用 loadDB/saveDB，未切换到 fetch 调用 /api/*）。如需启用后端，需要把 loadDB/saveDB 替换为 token 化的 API 客户端，并加上错误处理与 loading 态。
