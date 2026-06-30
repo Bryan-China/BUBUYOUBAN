@@ -6,4 +6,4 @@
 - [Denormalized name snapshots](denormalized-names.md) — activities/ratings copy username at write time; editing a username must fan out to those columns in a tx.
 - [Express params + Drizzle eq typing](express-drizzle-param-typing.md) — req.params.x is string|string[]; coerce with String() before drizzle eq() or TS2769.
 - [Users dual password columns](users-dual-password-columns.md) — login uses bcrypt password_hash; direct SQL password edits must update both password + password_hash.
-- [Accessibility / screen-reader strategy](accessibility-screenreader.md) — no in-app speechSynthesis; utils/tts.ts is an aria-live announcer; one LiveRegion at App root; announce only from mutation results.
+- [Accessibility / screen-reader strategy](accessibility-screenreader.md) — aria-live always-on (one LiveRegion at App root) + opt-in blind-only 读屏 speechSynthesis toggle (default off); announce only from mutation results.

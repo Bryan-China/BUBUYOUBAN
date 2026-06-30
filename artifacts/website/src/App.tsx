@@ -6,8 +6,9 @@ import {
   type UserProfile,
 } from '@workspace/api-client-react';
 import { getToken, clearToken } from './lib/auth';
-import { speak } from './utils/tts';
+import { speak, setScreenReaderEnabled } from './utils/tts';
 import LiveRegion from './components/LiveRegion';
+import ScreenReaderToggle from './components/ScreenReaderToggle';
 import LoginModal from './components/LoginModal';
 import WelcomePage from './components/WelcomePage';
 import SosButton from './components/SosButton';
@@ -113,6 +114,7 @@ export default function App() {
 
   function handleLogout() {
     speak('已退出登录，感谢使用步步有伴');
+    setScreenReaderEnabled(false);
     clearToken();
     setHasToken(false);
     queryClient.removeQueries({ queryKey: getGetMeQueryKey() });
@@ -200,6 +202,7 @@ export default function App() {
       </nav>
 
       {isBlind && <SosButton userId={user.id} />}
+      {isBlind && <ScreenReaderToggle />}
     </div>
       )}
     </>

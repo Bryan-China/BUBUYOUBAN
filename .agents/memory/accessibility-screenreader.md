@@ -1,30 +1,33 @@
 ---
 name: Accessibility / screen-reader strategy
-description: How the website does feedback announcements for blind users (native screen readers, not in-app speech synthesis).
+description: How the website does feedback announcements for blind users (native screen readers + optional in-app speech).
 ---
 
 # Screen-reader / 无障碍 strategy
 
-The blind-runner website is built for blind users running their OWN mobile screen
-reader (VoiceOver / TalkBack), NOT the app's voice.
+Two layers, by deliberate decision:
 
-**Rule:** Do NOT use `window.speechSynthesis` in this app. In-app speech synthesis
-talks over the user's native screen reader (double-talking) and is the wrong model.
+1. **aria-live (always on, default path).** Feedback is pushed into an `sr-only`
+   live region so the user's OWN native screen reader (VoiceOver / TalkBack) reads it.
+   This is the primary mechanism and never conflicts with native readers.
+2. **In-app 读屏 (speechSynthesis), opt-in only.** A blind-only floating toggle,
+   default OFF; when ON, the app also reads feedback/pages aloud via the browser.
 
-**Why:** The user explicitly asked to drop the in-app read-aloud features (welcome
-"朗读首页介绍", the "读屏开关" toggle, the 🔊 read-current-page button) and rely on
-standard screen-reader support.
+**Why this shape:** The user first asked to drop in-app read-aloud and rely on native
+screen readers; then asked to bring 读屏 back as an opt-in that is off by default and
+available to blind users only. Both requirements must hold together.
 
-**How feedback works now:**
-- `utils/tts.ts` is an aria-live announcer, not a TTS engine. `speak()`/`speakOnce()`/
-  `speakPage()` are kept as names for back-compat but just call `announce()`, which
-  pushes text into a global `<LiveRegion>` (polite + assertive `sr-only` regions).
-- `LiveRegion` is mounted ONCE at the App root (outside the auth-conditional branch)
-  so announcements survive the login→main transition; two separate instances drop
-  messages during unmount/remount.
+**Durable constraints / gotchas:**
+- Do NOT persist the 读屏 toggle in localStorage — the project rule is "localStorage
+  only stores token + SOS contacts." Keep it in component state (resets to off each
+  session), which also satisfies "starts off."
+- The opt-in toggle is gated on the blind role at the App level. Because enablement is
+  a module-level flag, its UI owner must force-disable on unmount (logout / role
+  switch) or speech can keep playing while the control is gone — i.e. tie the flag's
+  lifetime to the blind-only control's lifetime.
+- aria-live region must be mounted ONCE at the App root (outside the auth-conditional
+  branch); two instances drop announcements during the login→main unmount/remount.
 - Announce only from mutation `onSuccess`/`onError`, never optimistically before the
-  async result (e.g. ActivityModal apply/cancel buttons must not pre-announce success).
-- Focus management reduces top-to-bottom re-scan: tab change moves focus to the
-  focusable `<main>` landmark; login page moves focus to its heading. Header/nav/main
-  use landmark roles + aria-label.
-- Inline error text that must be announced uses `role="alert"` (e.g. login error).
+  async result resolves, or failures get announced as successes.
+- Reduce screen-reader re-scan per page: move focus to the `<main>` landmark on tab
+  change and to the heading on login; use header/main/nav landmark roles.
