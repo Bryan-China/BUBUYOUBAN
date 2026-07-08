@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "rxYCV6M3jfQXKlXPYYXze"
+uri = "file://docs/产品说明书.md"
+type = "text"
+title = "步步有伴 · 产品说明书.md"

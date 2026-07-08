@@ -1,0 +1,10 @@
+- [Orval codegen naming](orval-codegen-naming.md) — api-zod schemas are named by operationId (TriggerSosBody); api-client-react types use component schema names (SosBody).
+- [Orval query option quirk](orval-query-options.md) — generated react-query hooks require `queryKey` in the `query` option object; pass `getXQueryKey(params)` when overriding `enabled`/`retry`.
+- [Backend access-control rules](backend-access-control.md) — ban must be enforced per-request (not just at login); single-item GET must mirror list visibility filtering.
+- [User profile serializers & denormalized names](user-profile-serializers.md) — user-contract changes touch multiple hand-built route serializers (typecheck misses drift); renaming users needs an activities name re-sync.
+- [AMap geocoding & map gotchas](amap-geocoding.md) — addresses auto-geocode to coords; plugins must be in the loader URL; async geocode+manual-click needs a seq guard; prod needs referrer whitelist.
+- [Denormalized name snapshots](denormalized-names.md) — activities/ratings copy username at write time; editing a username must fan out to those columns in a tx.
+- [Express params + Drizzle eq typing](express-drizzle-param-typing.md) — req.params.x is string|string[]; coerce with String() before drizzle eq() or TS2769.
+- [Users dual password columns](users-dual-password-columns.md) — login uses bcrypt password_hash; direct SQL password edits must update both password + password_hash.
+- [Confirm dialog convention](confirm-dialog-convention.md) — destructive actions use useConfirm() (one layer owns the confirm); SOS stays instant; pair every emoji with a text label.
+- [Accessibility / screen-reader strategy](accessibility-screenreader.md) — aria-live always-on (one LiveRegion at App root) + opt-in blind-only 读屏 speechSynthesis toggle (default off); announce only from mutation results.
