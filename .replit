@@ -1,11 +1,3 @@
-[[ports]]
-localPort = 8080
-externalPort = 80
-
-[[ports]]
-localPort = 8081
-externalPort = 8081
-
-[[ports]]
-localPort = 19161
-externalPort = 3000
+version https://git-lfs.github.com/spec/v1
+oid sha256:8477478873b9044964af3c97820ea8025ea0fce654168083dff10b33331631be
+size 142

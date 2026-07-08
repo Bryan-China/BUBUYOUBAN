@@ -1,1 +1,3 @@
-{"version":3,"file":"notification.d.ts","sourceRoot":"","sources":["../../../src/generated/types/notification.ts"],"names":[],"mappings":"AAAA;;;;;;GAMG;AAEH,MAAM,WAAW,YAAY;IAC3B,EAAE,EAAE,MAAM,CAAC;IACX,MAAM,EAAE,MAAM,CAAC;IACf,IAAI,EAAE,MAAM,CAAC;IACb,KAAK,EAAE,MAAM,CAAC;IACd,IAAI,EAAE,MAAM,CAAC;IACb,gBAAgB;IAChB,UAAU,CAAC,EAAE,MAAM,GAAG,IAAI,CAAC;IAC3B,IAAI,EAAE,OAAO,CAAC;IACd,SAAS,EAAE,MAAM,CAAC;CACnB"}
+version https://git-lfs.github.com/spec/v1
+oid sha256:04fdcae1e07a680c823d7d1c7cbf147450efa9d5dfc1fb9b30354a9666abfa05
+size 410

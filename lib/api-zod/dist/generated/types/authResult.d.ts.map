@@ -1,1 +1,3 @@
-{"version":3,"file":"authResult.d.ts","sourceRoot":"","sources":["../../../src/generated/types/authResult.ts"],"names":[],"mappings":"AAAA;;;;;;GAMG;AACH,OAAO,KAAK,EAAE,WAAW,EAAE,MAAM,eAAe,CAAC;AAEjD,MAAM,WAAW,UAAU;IACzB,KAAK,EAAE,MAAM,CAAC;IACd,IAAI,EAAE,WAAW,CAAC;CACnB"}
+version https://git-lfs.github.com/spec/v1
+oid sha256:e964ee40816a60ab152165fdba628369db95f09ca8806634a1a647b817e5b948
+size 273

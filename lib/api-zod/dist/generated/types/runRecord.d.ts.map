@@ -1,1 +1,3 @@
-{"version":3,"file":"runRecord.d.ts","sourceRoot":"","sources":["../../../src/generated/types/runRecord.ts"],"names":[],"mappings":"AAAA;;;;;;GAMG;AAEH,MAAM,WAAW,SAAS;IACxB,EAAE,EAAE,MAAM,CAAC;IACX,MAAM,EAAE,MAAM,CAAC;IACf,QAAQ,EAAE,MAAM,CAAC;IACjB,QAAQ,EAAE,MAAM,CAAC;IACjB,IAAI,EAAE,MAAM,CAAC;IACb,QAAQ,EAAE,MAAM,CAAC;IACjB,SAAS,EAAE,MAAM,CAAC;IAClB,OAAO,EAAE,MAAM,CAAC;CACjB"}
+version https://git-lfs.github.com/spec/v1
+oid sha256:9d44a80a91659cefd6f6ba1cb456ab4d95026a62e56e0b6fb24d16f7055786f4
+size 379

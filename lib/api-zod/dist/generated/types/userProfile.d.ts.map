@@ -1,1 +1,3 @@
-{"version":3,"file":"userProfile.d.ts","sourceRoot":"","sources":["../../../src/generated/types/userProfile.ts"],"names":[],"mappings":"AAAA;;;;;;GAMG;AAEH,MAAM,WAAW,WAAW;IAC1B,EAAE,EAAE,MAAM,CAAC;IACX,QAAQ,EAAE,MAAM,CAAC;IACjB,IAAI,EAAE,MAAM,CAAC;IACb,gBAAgB;IAChB,MAAM,CAAC,EAAE,MAAM,GAAG,IAAI,CAAC;IACvB,KAAK,CAAC,EAAE,MAAM,CAAC;CAChB"}
+version https://git-lfs.github.com/spec/v1
+oid sha256:dadc83dae6d996eac4f972f86273c05d7b541fc55e72bdc16ab11b8df566ab00
+size 339
